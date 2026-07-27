@@ -10,6 +10,7 @@ export function SiteFooter() {
     { name: "Interior Parts", href: "/interior-parts" },
     { name: "Contact", href: "/contact" },
     { name: "FAQ", href: "/faq" },
+    { name: "Pay Now", href: "/pay" },
   ]
 
   const legalLinks = [
