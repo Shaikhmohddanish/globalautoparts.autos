@@ -1,0 +1,164 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "tw-animate-css";
+
+/* Mobile-first responsive improvements */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* Touch-friendly improvements for mobile */
+@media (max-width: 768px) {
+  button, a, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Improve select and input touch targets */
+  select, input, textarea {
+    min-height: 44px;
+  }
+  
+  /* Better spacing for mobile cards */
+  .card-mobile-spacing {
+    padding: 0.75rem;
+  }
+}
+
+/* Prevent zoom on input focus for iOS */
+@media (max-width: 768px) {
+  input[type="color"],
+  input[type="date"],
+  input[type="datetime"],
+  input[type="datetime-local"],
+  input[type="email"],
+  input[type="month"],
+  input[type="number"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="text"],
+  input[type="time"],
+  input[type="url"],
+  input[type="week"],
+  select:focus,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@layer base {
+  :root {
+    /* Global Auto Parts - Amber/Orange Theme */
+    --background: 0 0% 100%; /* #FFFFFF */
+    --foreground: 222 47% 11%; /* #0F172A */
+    --card: 210 40% 98%; /* #F8FAFC */
+    --card-foreground: 222 47% 11%; /* #0F172A */
+    --popover: 0 0% 100%; /* #FFFFFF */
+    --popover-foreground: 222 47% 11%; /* #0F172A */
+    --primary: 21 90% 40%; /* #C2410C (burnt orange) */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+    --secondary: 210 40% 98%; /* #F8FAFC */
+    --secondary-foreground: 222 47% 11%; /* #0F172A */
+    --muted: 210 40% 96%; /* #F1F5F9 */
+    --muted-foreground: 215 16% 47%; /* #64748B */
+    --accent: 25 95% 53%; /* #F97316 (vivid orange) */
+    --accent-foreground: 222 47% 11%; /* #0F172A */
+    --destructive: 0 84% 60%; /* #EF4444 */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    --border: 214 32% 91%; /* #E2E8F0 */
+    --input: 214 32% 91%; /* #E2E8F0 */
+    --ring: 21 90% 40%; /* #C2410C */
+    --radius: 0.5rem;
+    --chart-1: 21 90% 40%; /* #C2410C */
+    --chart-2: 25 95% 53%; /* #F97316 */
+    --chart-3: 43 96% 56%; /* #FBBF24 */
+    --chart-4: 158 64% 52%; /* #10B981 */
+    --chart-5: 215 16% 47%; /* #64748B */
+  }
+
+  .dark {
+    --background: 222 47% 11%; /* #0F172A */
+    --foreground: 0 0% 98%; /* #FAFAFA */
+    --card: 217 33% 18%; /* #1E293B */
+    --card-foreground: 0 0% 98%; /* #FAFAFA */
+    --popover: 222 47% 11%; /* #0F172A */
+    --popover-foreground: 0 0% 98%; /* #FAFAFA */
+    --primary: 25 95% 53%; /* #F97316 (brighter on dark surfaces) */
+    --primary-foreground: 222 47% 11%; /* #0F172A */
+    --secondary: 217 33% 18%; /* #1E293B */
+    --secondary-foreground: 0 0% 98%; /* #FAFAFA */
+    --muted: 215 25% 27%; /* #334155 */
+    --muted-foreground: 215 20% 65%; /* #94A3B8 */
+    --accent: 43 96% 56%; /* #FBBF24 */
+    --accent-foreground: 222 47% 11%; /* #0F172A */
+    --destructive: 0 84% 60%; /* #EF4444 */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    --border: 215 25% 27%; /* #334155 */
+    --input: 215 25% 27%; /* #334155 */
+    --ring: 25 95% 53%; /* #F97316 */
+    --chart-1: 25 95% 53%; /* #F97316 */
+    --chart-2: 43 96% 56%; /* #FBBF24 */
+    --chart-3: 158 64% 52%; /* #10B981 */
+    --chart-4: 215 20% 65%; /* #94A3B8 */
+    --chart-5: 21 90% 40%; /* #C2410C */
+  }
+
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+  }
+  
+  /* Ensure scrollbars are always visible in dropdowns */
+  .select-dropdown-with-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    display: block !important;
+  }
+  
+  .select-dropdown-with-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  .select-dropdown-with-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(107, 114, 128, 0.7);
+    border-radius: 4px;
+    border: 2px solid #f1f1f1;
+  }
+  
+  .select-dropdown-with-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(75, 85, 99, 0.9);
+  }
+  
+  /* Force scrollbar to be visible on all Radix UI select contents */
+  [data-radix-select-viewport] {
+    overflow-y: scroll !important;
+    scrollbar-width: thin !important;
+    max-height: 250px !important;
+  }
+  
+  /* Alternative scrollbar styles for browsers */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(107, 114, 128, 0.7) #f1f1f1;
+  }
+  
+  /* Override scrollbar styles for mobile to ensure they're visible */
+  @media (max-width: 768px) {
+    .select-dropdown-with-scrollbar {
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .select-dropdown-with-scrollbar > div {
+      overflow-y: scroll !important;
+    }
+  }
+}
