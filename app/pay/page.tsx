@@ -9,7 +9,7 @@ import { getPublicClientId } from "@/lib/paypal"
 export const metadata: Metadata = {
   title: "Pay Now | Global Auto Parts",
   description:
-    "Pay your Global Auto Parts invoice online by credit card, debit card, or PayPal. Secure checkout, no account required.",
+    "Pay your Global Auto Parts invoice online by credit card, debit card, or PayPal. Secure checkout processed by PayPal.",
   alternates: {
     canonical: "https://globalautoparts.autos/pay",
   },
@@ -23,8 +23,8 @@ export default function PayPage() {
           <CreditCard className="mx-auto mb-4 h-12 w-12 text-primary" />
           <h1 className="mb-3 text-4xl font-bold">Pay Now</h1>
           <p className="text-muted-foreground">
-            Enter the amount you agreed with our team and pay securely by card or PayPal. No
-            PayPal account required.
+            Enter the amount you agreed with our team and pay securely by credit card, debit
+            card, or PayPal.
           </p>
         </div>
 

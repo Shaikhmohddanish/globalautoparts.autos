@@ -50,15 +50,8 @@ export function getCredentials(): { clientId: string; clientSecret: string } {
   return { clientId, clientSecret }
 }
 
-export async function getAccessToken(): Promise<string> {
-  if (cachedToken && cachedToken.expiresAt > Date.now()) {
-    return cachedToken.value
-  }
-
-  const { clientId, clientSecret } = getCredentials()
-  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64")
-
-  const response = await fetch(`${getBaseUrl()}/v1/oauth2/token`, {
+function requestToken(base: string, auth: string): Promise<Response> {
+  return fetch(`${base}/v1/oauth2/token`, {
     method: "POST",
     headers: {
       Authorization: `Basic ${auth}`,
@@ -67,10 +60,59 @@ export async function getAccessToken(): Promise<string> {
     body: "grant_type=client_credentials",
     cache: "no-store",
   })
+}
+
+/**
+ * A 401 from PayPal is ambiguous: the credentials may be wrong, or they may be
+ * valid credentials for the *other* environment. Sandbox and live keys are not
+ * interchangeable and look identical, so this checks the other host and reports
+ * a mismatch by name rather than leaving a bare status code in the log.
+ *
+ * Runs only on the 401 branch, so the normal cached-token path is unaffected.
+ */
+async function describeAuthFailure(status: number, auth: string): Promise<string> {
+  if (status !== 401) {
+    return `PayPal auth failed with status ${status}`
+  }
+
+  const configured = isLive() ? "live" : "sandbox"
+  const otherName = isLive() ? "sandbox" : "live"
+  const otherBase = isLive() ? SANDBOX_API : LIVE_API
+
+  try {
+    const probe = await requestToken(otherBase, auth)
+    if (probe.ok) {
+      return (
+        `PayPal auth failed: these are ${otherName.toUpperCase()} credentials, but ` +
+        `PAYPAL_ENV is "${process.env.PAYPAL_ENV ?? "unset (defaults to sandbox)"}" ` +
+        `so the ${configured} API was called. Set PAYPAL_ENV=${otherName}, ` +
+        `or swap in ${configured} credentials.`
+      )
+    }
+  } catch {
+    // Probe is best-effort diagnostics; fall through to the generic message.
+  }
+
+  return (
+    `PayPal auth failed with status 401 against the ${configured} API. ` +
+    `The credentials were rejected by both environments — check PAYPAL_CLIENT_ID ` +
+    `and PAYPAL_CLIENT_SECRET.`
+  )
+}
+
+export async function getAccessToken(): Promise<string> {
+  if (cachedToken && cachedToken.expiresAt > Date.now()) {
+    return cachedToken.value
+  }
+
+  const { clientId, clientSecret } = getCredentials()
+  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64")
+
+  const response = await requestToken(getBaseUrl(), auth)
 
   if (!response.ok) {
     // Never log the response body here — it can echo credential material.
-    throw new Error(`PayPal auth failed with status ${response.status}`)
+    throw new Error(await describeAuthFailure(response.status, auth))
   }
 
   const data = (await response.json()) as { access_token: string; expires_in: number }
